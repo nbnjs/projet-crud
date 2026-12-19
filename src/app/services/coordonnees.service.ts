@@ -27,5 +27,4 @@ export class CoordonneesService {
   Delete(id: number): Observable<void> {
     return this.http.delete<void>('${this.url}/${id}');
   }
-
 }

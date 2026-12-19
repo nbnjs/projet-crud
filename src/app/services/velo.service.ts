@@ -8,23 +8,23 @@ export class VeloService {
   private http = inject(HttpClient);
   private url = '/api/velos';
 
-  getAll(): Observable<Velo[]>{
+  getAll(): Observable<Velo[]> {
     return this.http.get<Velo[]>(this.url);
   }
 
-  getById(): Observable<Velo>{
-    return this.http.get<Velo>('${this.url}/${id}');
+  getById(id: number): Observable<Velo> {
+    return this.http.get<Velo>(`${this.url}/${id}`);
   }
 
-  Create(velo: Velo): Observable<Velo>{
+  Create(velo: Velo): Observable<Velo> {
     return this.http.post<Velo>(this.url, velo);
   }
 
-  Update(id: number, velo: Velo): Observable<Velo>{
-    return this.http.put<Velo>('${this.url}/${id}', velo);
+  Update(id: number, velo: Velo): Observable<Velo> {
+    return this.http.put<Velo>(`${this.url}/${id}`, velo);
   }
 
-  Delete(id: number): Observable<void>{
-    return this.http.delete<void>('${this.url}/${id}');
+  Delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }
