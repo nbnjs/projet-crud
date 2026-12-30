@@ -17,7 +17,7 @@ export class UtilisateurService {
     return this.http.get<UtilisateurResponse>(`${this.url}/${id}`);
   }
 
-  getLongerById(id: number): Observable<UtilisateurLoguerResponse> {
+  getLoguerById(id: number): Observable<UtilisateurLoguerResponse> {
     return this.http.get<UtilisateurLoguerResponse>(`${this.url}/loguer/${id}`);
   }
   create(utilisateur: UtilisateurRequest): Observable<UtilisateurResponse> {

@@ -13,7 +13,7 @@ export class ReservationService {
   }
 
   getById(id: number): Observable<ReservationResponse> {
-    return this.http.get<ReservationResponse>('${this.url}/${id}');
+    return this.http.get<ReservationResponse>(`${this.url}/${id}`);
   }
 
   Create(reservation: ReservationRequest): Observable<ReservationResponse>{
@@ -21,11 +21,11 @@ export class ReservationService {
   }
 
   Update(id: number, reservation: ReservationRequest): Observable<ReservationResponse>{
-    return this.http.put<ReservationResponse>('${this.url}/${id}', reservation);
+    return this.http.put<ReservationResponse>(`${this.url}/${id}`, reservation);
   }
 
   Delete(id: number): Observable<void> {
-    return this.http.delete<void>('${this.url}/${id}');
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 
 
