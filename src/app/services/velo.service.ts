@@ -8,7 +8,7 @@ export class VeloService {
   private http = inject(HttpClient);
   private url = '/api/velos';
 
-  getAll(): Observable<Velo[]>{
+  getAll(): Observable<Velo[]> {
     return this.http.get<Velo[]>(this.url);
   }
 
@@ -25,6 +25,7 @@ export class VeloService {
   }
 
   delete(id: number): Observable<void>{
+
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

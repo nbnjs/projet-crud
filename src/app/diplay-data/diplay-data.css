@@ -1,0 +1,25 @@
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+.btn-delete:hover {
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.list_header {
+  display: flex;
+  align-items: center;
+}
+
+.add_btn {
+  margin-left: auto;
+}
+

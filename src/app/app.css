@@ -1,0 +1,57 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  background: #111827;
+  color: #fff;
+}
+
+.menubar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1rem 2rem;
+}
+
+.logo {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+}
+
+.logo svg path {
+  fill: currentColor;
+}
+
+.nav-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 1.6rem;
+}
+
+.nav-list a {
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.075rem;
+  padding: 0.48rem 0.75rem;
+  border-radius: 0.4375rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-list a:hover,
+.nav-list a:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-divider {
+  width: 2px;
+  height: 1.5rem;
+  background-color: #000000;
+  align-self: center;
+  flex-shrink: 0;
+}
