@@ -1,0 +1,16 @@
+<h2>Connexion</h2>
+
+<form #form="ngForm" (ngSubmit)="seConnecter()">
+  <label for="username">Nom d'utilisateur</label>
+  <input id="username" name="username" [(ngModel)]="username" placeholder="Votre nom d'utilisateur" required />
+
+  <label for="password">Mot de passe</label>
+  <input id="password" type="password" name="password" [(ngModel)]="password" placeholder="Saisissez votre mot de passe"
+ required />
+
+  @if (erreur()) {
+    <p class="error">{{ erreur() }}</p>
+  }
+
+  <button type="submit" [disabled]="form.invalid">Se connecter</button>
+</form>

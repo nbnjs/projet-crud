@@ -1,0 +1,42 @@
+<div class="form-container">
+
+  <h2>{{ coordonnees ? 'Modifier des coordonnées' : 'Ajouter des coordonnées' }}</h2>
+
+  <form #form="ngForm" (ngSubmit)="enregistrer()">
+
+    <div class="form-group">
+      <label for="velo">Vélo</label>
+      <select id="velo" name="veloId" [(ngModel)]="formData.veloId" required>
+        <option [ngValue]="null" disabled>Choisir un vélo</option>
+        @for (v of velos(); track v.id) {
+          <option [ngValue]="v.id">{{ v.nom }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="latitude">Latitude</label>
+      <input id="latitude" type="text" name="latitude" [(ngModel)]="formData.latitude"
+             pattern="-?[0-9]+([.][0-9]+)?" placeholder="47.3941" required />
+    </div>
+
+    <div class="form-group">
+      <label for="longitude">Longitude</label>
+      <input id="longitude" type="text" name="longitude" [(ngModel)]="formData.longitude"
+             pattern="-?[0-9]+([.][0-9]+)?" placeholder="0.6848" required />
+    </div>
+
+    @if (erreur()) {
+      <p class="error">{{ erreur() }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="button" (click)="annulation.emit()">Annuler</button>
+      <button type="submit" [disabled]="form.invalid || chargement()">
+        {{ chargement() ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+
+  </form>
+
+</div>

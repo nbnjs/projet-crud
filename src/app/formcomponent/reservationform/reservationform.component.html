@@ -1,0 +1,95 @@
+
+<div class="form-container">
+
+
+
+  <form #form="ngForm" (ngSubmit)="enregistrer()">
+
+    <div class="form-group">
+      <label for="reservation">Réservation</label>
+      <input
+        id="reservation"
+        type="number"
+        name="reservation"
+        [(ngModel)]="formData.reservation"
+        min="1"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="utilisateur">Utilisateur</label>
+      <select
+        id="utilisateur"
+        name="utilisateurId"
+        [(ngModel)]="formData.utilisateurId"
+        required
+      >
+        <option [ngValue]="null" disabled>Choisir un utilisateur</option>
+
+        @for (u of utilisateurs(); track u.id) {
+          <option [ngValue]="u.id">
+            {{ u.username }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="velo">Vélo</label>
+      <select
+        id="velo"
+        name="veloId"
+        [(ngModel)]="formData.veloId"
+        required
+      >
+        <option [ngValue]="null" disabled>Choisir un vélo</option>
+
+        @for (v of velos(); track v.id) {
+          <option [ngValue]="v.id">
+            {{ v.nom }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="date_debut">Date de début</label>
+      <input
+        id="date_debut"
+        type="datetime-local"
+        name="date_debut"
+        [(ngModel)]="formData.date_debut"
+        [min]="dateActuelle"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="date_fin">Date de fin</label>
+      <input
+        id="date_fin"
+        type="datetime-local"
+        name="date_fin"
+        [(ngModel)]="formData.date_fin"
+        [min]="formData.date_debut"
+        required
+      />
+    </div>
+
+    @if (erreur()) {
+      <p class="error">{{ erreur() }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="button" (click)="annulation.emit()">
+        Annuler
+      </button>
+
+      <button type="submit" [disabled]="form.invalid || chargement()">
+        {{ chargement() ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+
+  </form>
+</div>

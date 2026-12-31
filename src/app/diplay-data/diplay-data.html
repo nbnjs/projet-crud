@@ -1,7 +1,63 @@
 <div class="list_header">
   <h1>Liste : {{ name() }}</h1>
-  <button class="add_btn">Ajouter</button>
+  <button class="add_btn" type="button" (click)="onCreate()">Ajouter</button>
+  
 </div>
+
+@if (formulaireOuvert()) {
+  <div class="modal-overlay" (click)="fermerFormulaire()">
+
+    <div class="modal-container" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <h2>
+          {{ selection() ? 'Modifier' : 'Ajouter' }}
+          {{ name() }}
+        </h2>
+
+        <button
+          type="button"
+          class="close-btn"
+          (click)="fermerFormulaire()">
+          ×
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @switch (name()) {
+          @case ('utilisateurs') {
+            <app-utilisateurform
+              [utilisateur]="$any(selection())"
+              (sauvegarde)="apresSauvegarde()"
+              (annulation)="fermerFormulaire()" />
+          }
+
+          @case ('velos') {
+            <app-veloform
+              [velo]="$any(selection())"
+              (sauvegarde)="apresSauvegarde()"
+              (annulation)="fermerFormulaire()" />
+          }
+
+          @case ('coordonnees') {
+            <app-coordonneesform
+              [coordonnees]="$any(selection())"
+              (sauvegarde)="apresSauvegarde()"
+              (annulation)="fermerFormulaire()" />
+          }
+
+          @case ('reservations') {
+            <app-reservationform
+              [reservation]="$any(selection())"
+              (sauvegarde)="apresSauvegarde()"
+              (annulation)="fermerFormulaire()" />
+          }
+        }
+      </div>
+
+    </div>
+  </div>
+}
 
 
 <table mat-table [dataSource]="dataSource">

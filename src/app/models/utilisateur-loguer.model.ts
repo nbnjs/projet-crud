@@ -1,6 +1,5 @@
 export interface UtilisateurLoguerRequest {
   username: string;
-  mail: string;
   password: string;
 }
 

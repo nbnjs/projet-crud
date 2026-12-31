@@ -1,8 +1,14 @@
-import { afterNextRender, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { HttpClient, httpResource } from '@angular/common/http';
+import { UtilisateurFormComponent } from '../formcomponent/utilisateurform/utilisateurform.component';
+import { VeloFormComponent } from '../formcomponent/veloform/veloform.component';
+import { CoordonneesFormComponent } from '../formcomponent/coordonneesform/coordonneesform.component';
+import { ReservationFormComponent } from '../formcomponent/reservationform/reservationform.component';
+
+
 
 type EntityRow = Record<string, unknown> & { id?: number | string };
 
@@ -15,12 +21,17 @@ const COLUMNS_BY_ENTITY: Record<string, string[]> = {
 
 @Component({
   selector: 'app-diplay-data',
-  imports: [MatTableModule, MatPaginatorModule, MatButtonModule],
+  imports: [                              
+    MatTableModule, MatPaginatorModule, MatButtonModule,
+    UtilisateurFormComponent, VeloFormComponent,
+    CoordonneesFormComponent, ReservationFormComponent,
+  ],
   templateUrl: './diplay-data.html',
   styleUrl: './diplay-data.css',
 })
 export class DiplayData {
   private http = inject(HttpClient);
+  
 
   attribute = input.required<string>();
 
@@ -38,6 +49,10 @@ export class DiplayData {
   displayedColumns = computed<string[]>(() => [...this.columnsToDisplay(), 'actions']);
 
   name = computed(() => this.attribute().toLowerCase());
+  // indique si le formulaire est ouvert
+  formulaireOuvert = linkedSignal(() => { this.attribute(); return false; });
+   // indique quelle ligne on modifie
+  selection = linkedSignal<EntityRow | null>(() => { this.attribute(); return null; });
 
   dataSource = new MatTableDataSource<EntityRow>([]);
   paginator = viewChild(MatPaginator);
@@ -70,10 +85,28 @@ export class DiplayData {
     });
   }
 
-  onCreate(): void {}
+  onCreate(): void {
+  // les champs sont vides
+  this.selection.set(null);
+  //formulaire ouvert
+  this.formulaireOuvert.set(true);
+}
 
   onEdit(row: EntityRow): void {
-    console.log('Modifier', this.name(), row);
+  // memorise la ligne selecctionner qui sera envoyer a l'enfant pour le pre remplissage
+  this.selection.set(row);
+  this.formulaireOuvert.set(true);
+}
+
+    // bouton Annuler : on ferme le formulaire
+  fermerFormulaire(): void {
+    this.formulaireOuvert.set(false);
+  }
+
+  // après un enregistrement réussi : on ferme et on recharge la liste
+  apresSauvegarde(): void {
+    this.fermerFormulaire();
+    this.attr.reload();
   }
 
   onDelete(row: EntityRow): void {
@@ -101,4 +134,5 @@ export class DiplayData {
     this.pageSize.set(event.pageSize);
     this.pageIndex.set(event.pageIndex);
   }
+
 }

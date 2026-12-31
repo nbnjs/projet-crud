@@ -12,20 +12,19 @@ export class VeloService {
     return this.http.get<Velo[]>(this.url);
   }
 
-  getById(id: number): Observable<Velo>{
+  getById(id: number): Observable<Velo> {
     return this.http.get<Velo>(`${this.url}/${id}`);
   }
 
-  create(velo: Velo): Observable<Velo>{
+  create(velo: Velo): Observable<Velo> {
     return this.http.post<Velo>(this.url, velo);
   }
 
-  update(id: number, velo: Velo): Observable<Velo>{
+  update(id: number, velo: Velo): Observable<Velo> {
     return this.http.put<Velo>(`${this.url}/${id}`, velo);
   }
 
-  delete(id: number): Observable<void>{
-
+  delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

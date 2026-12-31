@@ -1,7 +1,9 @@
+
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { AuthService } from './services/auth.service';
 
 interface NavItem {
   label: string;
@@ -17,10 +19,12 @@ interface NavItem {
 })
 export class App {
   private readonly router = inject(Router);
+  private auth = inject(AuthService);
 
   // Routes où le menu ne doit pas apparaître
-  private readonly hiddenMenuRoutes = ['/'];
+  private readonly hiddenMenuRoutes = ['/', '/login'];
 
+  // Récupération de l'URL actuelle
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -29,11 +33,15 @@ export class App {
     { initialValue: this.router.url }
   );
 
+  // Affichage ou masquage du menu
   protected readonly showMenu = computed(() => {
     const url = (this.currentUrl() || '').split('?')[0].split('#')[0];
-    return !this.hiddenMenuRoutes.some((route) => url === route || url.startsWith(`${route}/`));
+    return !this.hiddenMenuRoutes.some(
+      (route) => url === route || url.startsWith(`${route}/`)
+    );
   });
 
+  // Liens du menu
   protected readonly navItems: NavItem[] = [
     { label: 'Coordonnees', link: '/liste/coordonnees' },
     { label: 'Reservation', link: '/liste/reservations' },
@@ -42,5 +50,10 @@ export class App {
     { label: 'map', link: '/map' },
   ];
 
-  protected readonly logoLink = '/';
+  // Déconnexion
+  seDeconnecter(): void {
+    this.auth.deconnecter();
+    this.router.navigate(['/login']);
+  }
 }
+

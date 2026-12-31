@@ -16,15 +16,15 @@ export class ReservationService {
     return this.http.get<ReservationResponse>(`${this.url}/${id}`);
   }
 
-  Create(reservation: ReservationRequest): Observable<ReservationResponse>{
+  create(reservation: ReservationRequest): Observable<ReservationResponse>{
     return this.http.post<ReservationResponse>(this.url, reservation);
   }
 
-  Update(id: number, reservation: ReservationRequest): Observable<ReservationResponse>{
+  update(id: number, reservation: ReservationRequest): Observable<ReservationResponse>{
     return this.http.put<ReservationResponse>(`${this.url}/${id}`, reservation);
   }
 
-  Delete(id: number): Observable<void> {
+  delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${id}`);
   }
 

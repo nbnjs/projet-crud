@@ -1,109 +1,71 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, Input, Output, EventEmitter, OnChanges, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Observable } from 'rxjs';
 
-import {
-  UtilisateurRequest,
-  UtilisateurResponse
-} from '../../models/utilisateur.model';
-
+import { UtilisateurRequest, UtilisateurResponse } from '../../models/utilisateur.model';
 import { UtilisateurService } from '../../services/utilisateur.service';
 
 @Component({
   selector: 'app-utilisateurform',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './utilisateurform.component.html',
   styleUrl: './utilisateurform.component.scss'
 })
 export class UtilisateurFormComponent implements OnChanges {
 
-  // Utilisateur reçu du composant parent
   @Input() utilisateur: UtilisateurResponse | null = null;
-
-  // Événements envoyés au composant parent
   @Output() sauvegarde = new EventEmitter<void>();
   @Output() annulation = new EventEmitter<void>();
 
-  // Données saisies dans le formulaire
-  formData: UtilisateurRequest = {
-    nom: '',
-    prenom: '',
-    mail: '',
-    username: '',
-    password: ''
-  };
-
-  erreur = '';
-  chargement = false;
+  formData: UtilisateurRequest = this.formulaireVide();
+  erreur = signal('');
+  chargement = signal(false);
 
   constructor(private utilisateurService: UtilisateurService) {}
 
-  // Appelée lorsque l'utilisateur reçu en Input change
   ngOnChanges(): void {
-
-    if (this.utilisateur) {
-
-      // Mode modification : préremplir le formulaire
-      this.formData = {
-        nom: this.utilisateur.nom,
-        prenom: this.utilisateur.prenom,
-        mail: this.utilisateur.mail,
-        username: this.utilisateur.username,
-        password: ''
-      };
-
-    } else {
-
-      // Mode ajout : formulaire vide
-      this.formData = {
-        nom: '',
-        prenom: '',
-        mail: '',
-        username: '',
-        password: ''
-      };
-    }
+    this.erreur.set('');
+    this.formData = this.utilisateur
+      ? {
+          nom: this.utilisateur.nom,
+          prenom: this.utilisateur.prenom,
+          mail: this.utilisateur.mail,
+          username: this.utilisateur.username,
+          password: ''
+        }
+      : this.formulaireVide();
   }
 
-  enregistrer(): void {
+  enregistrer(form: NgForm): void {
+    this.erreur.set('');
+    this.chargement.set(true);
 
-    this.erreur = '';
-    this.chargement = true;
+    const modification = this.utilisateur !== null;
+    const requete$: Observable<unknown> = this.utilisateur
+      ? this.utilisateurService.update(this.utilisateur.id, { ...this.formData })
+      : this.utilisateurService.create({ ...this.formData });
 
-    const donnees: UtilisateurRequest = { ...this.formData };
+    requete$.subscribe({
+      next: () => {
+        this.chargement.set(false);
+        if (!modification) {
+          form.resetForm();
+        }
+        this.sauvegarde.emit();
+      },
+      error: (err: HttpErrorResponse) => {
+        const messageBack = typeof err.error === 'string' ? err.error : err.error?.message;
+        this.erreur.set((err.status === 400 || err.status === 404) && messageBack
+          ? messageBack
+          : 'Erreur lors de l’enregistrement de l’utilisateur.');
+        this.chargement.set(false);
+      }
+    });
+  }
 
-    if (this.utilisateur) {
-
-      // MODIFICATION
-      this.utilisateurService
-        .update(this.utilisateur.id, donnees)
-        .subscribe({
-          next: () => {
-            this.chargement = false;
-            this.sauvegarde.emit();
-          },
-          error: () => {
-            this.erreur = 'Erreur lors de la modification de l’utilisateur.';
-            this.chargement = false;
-          }
-        });
-
-    } else {
-
-      // AJOUT
-      this.utilisateurService
-        .create(donnees)
-        .subscribe({
-          next: () => {
-            this.chargement = false;
-            this.sauvegarde.emit();
-          },
-          error: () => {
-            this.erreur = 'Erreur lors de la création de l’utilisateur.';
-            this.chargement = false;
-          }
-        });
-    }
+  private formulaireVide(): UtilisateurRequest {
+    return { nom: '', prenom: '', mail: '', username: '', password: '' };
   }
 }
