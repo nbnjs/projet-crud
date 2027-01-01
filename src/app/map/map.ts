@@ -20,6 +20,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
   private readonly coordonneesService = inject(CoordonneesService);
   private readonly coordonnees = toSignal(this.coordonneesService.getAll(), { initialValue: [] });
 
+  // On recupere la longitude et latitude depuis la BDD
   private readonly coord = computed(() =>
     this.coordonnees().map(({ latitude, longitude }) => ({
       latitude: Number(latitude),
@@ -27,6 +28,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     })),
   );
 
+  // On affiche tous les points sur la carte + on appel la biblio pour grouper les points quand ils sont assez proches
   constructor() {
     effect(() => {
       if (!this.mapReady()) return;
@@ -53,6 +55,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
     this.map?.remove();
   }
 
+  // Initialise la map vide
   private initMap(): void {
     this.map = L.map('map', {
       center: [47.3943, 0.6949],

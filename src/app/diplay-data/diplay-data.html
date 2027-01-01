@@ -1,7 +1,7 @@
 <div class="list_header">
   <h1>Liste : {{ name() }}</h1>
   <button class="add_btn" type="button" (click)="onCreate()">Ajouter</button>
-  
+
 </div>
 
 @if (formulaireOuvert()) {
@@ -59,6 +59,7 @@
   </div>
 }
 
+<!-- Affiche les colonnes selon la liste selectionnee -->
 
 <table mat-table [dataSource]="dataSource">
   @for (col of columnsToDisplay(); track col) {
@@ -67,6 +68,8 @@
     <td mat-cell *matCellDef="let row"> {{ row[col] }} </td>
   </ng-container>
   }
+
+  <!-- Affichage de la colonne action + suppression + modification -->
 
   <ng-container matColumnDef="actions">
     <th mat-header-cell *matHeaderCellDef> Actions </th>
@@ -89,6 +92,8 @@
   <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
   <tr mat-row *matRowDef="let myRowData; columns: displayedColumns()"></tr>
 </table>
+
+<!-- Affichage de la pagination -->
 
 <mat-paginator #paginator
                (page)="handlePageEvent($event)"

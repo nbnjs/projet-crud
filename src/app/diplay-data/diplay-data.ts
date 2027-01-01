@@ -12,6 +12,7 @@ import { ReservationFormComponent } from '../formcomponent/reservationform/reser
 
 type EntityRow = Record<string, unknown> & { id?: number | string };
 
+// Les colonnes à afficher
 const COLUMNS_BY_ENTITY: Record<string, string[]> = {
   coordonnees: ['id', 'latitude', 'longitude'],
   reservations: ['id', 'reservation', 'date_debut', 'date_fin'],
@@ -21,38 +22,51 @@ const COLUMNS_BY_ENTITY: Record<string, string[]> = {
 
 @Component({
   selector: 'app-diplay-data',
-  imports: [                              
-    MatTableModule, MatPaginatorModule, MatButtonModule,
-    UtilisateurFormComponent, VeloFormComponent,
-    CoordonneesFormComponent, ReservationFormComponent,
+  imports: [
+    MatTableModule,
+    MatPaginatorModule,
+    MatButtonModule,
+    UtilisateurFormComponent,
+    VeloFormComponent,
+    CoordonneesFormComponent,
+    ReservationFormComponent,
   ],
   templateUrl: './diplay-data.html',
   styleUrl: './diplay-data.css',
 })
 export class DiplayData {
   private http = inject(HttpClient);
-  
 
   attribute = input.required<string>();
 
   attr = httpResource<EntityRow[]>(() => `/api/${this.attribute().toLowerCase()}`);
 
+  // Détermine les colonnes de données à afficher selon l'entité
   columnsToDisplay = computed<string[]>(() => {
     const key = this.attribute().toLowerCase();
+    // Si une configuration explicite existe on l'utilise
     if (COLUMNS_BY_ENTITY[key]) {
       return COLUMNS_BY_ENTITY[key];
     }
+    // Sinon, on déduit les colonnes depuis les clés du premier élément reçu (ou [] si vide)
     const first = this.attr.value()?.[0];
     return first ? Object.keys(first) : [];
   });
 
+  // On ajoute la colonne Action
   displayedColumns = computed<string[]>(() => [...this.columnsToDisplay(), 'actions']);
 
   name = computed(() => this.attribute().toLowerCase());
   // indique si le formulaire est ouvert
-  formulaireOuvert = linkedSignal(() => { this.attribute(); return false; });
-   // indique quelle ligne on modifie
-  selection = linkedSignal<EntityRow | null>(() => { this.attribute(); return null; });
+  formulaireOuvert = linkedSignal(() => {
+    this.attribute();
+    return false;
+  });
+  // indique quelle ligne on modifie
+  selection = linkedSignal<EntityRow | null>(() => {
+    this.attribute();
+    return null;
+  });
 
   dataSource = new MatTableDataSource<EntityRow>([]);
   paginator = viewChild(MatPaginator);
@@ -86,19 +100,19 @@ export class DiplayData {
   }
 
   onCreate(): void {
-  // les champs sont vides
-  this.selection.set(null);
-  //formulaire ouvert
-  this.formulaireOuvert.set(true);
-}
+    // les champs sont vides
+    this.selection.set(null);
+    //formulaire ouvert
+    this.formulaireOuvert.set(true);
+  }
 
   onEdit(row: EntityRow): void {
-  // memorise la ligne selecctionner qui sera envoyer a l'enfant pour le pre remplissage
-  this.selection.set(row);
-  this.formulaireOuvert.set(true);
-}
+    // memorise la ligne selecctionner qui sera envoyer a l'enfant pour le pre remplissage
+    this.selection.set(row);
+    this.formulaireOuvert.set(true);
+  }
 
-    // bouton Annuler : on ferme le formulaire
+  // bouton Annuler : on ferme le formulaire
   fermerFormulaire(): void {
     this.formulaireOuvert.set(false);
   }
@@ -109,6 +123,7 @@ export class DiplayData {
     this.attr.reload();
   }
 
+  // Pour supprimer une ligne dans le back et le front
   onDelete(row: EntityRow): void {
     const id = row.id ?? (row as Record<string, unknown>)['uuid'];
     if (id == null) {
@@ -129,10 +144,10 @@ export class DiplayData {
     });
   }
 
+  // Pour la pagination
   handlePageEvent(event: PageEvent): void {
     this.length.set(event.length);
     this.pageSize.set(event.pageSize);
     this.pageIndex.set(event.pageIndex);
   }
-
 }
